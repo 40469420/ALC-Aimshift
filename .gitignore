@@ -1,0 +1,9 @@
+.openai/
+.sites-checkout/
+.sites-runtime/
+node_modules/
+*.cfg
+.env
+.env.*
+.DS_Store
+Thumbs.db

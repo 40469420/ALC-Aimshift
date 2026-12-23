@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Aimshift • Apex Legends ALC Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2.2-3 4.6m0 3.4v-.3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.4 7M3 4v6h6"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 5h3m5 0h10M3 12h10m5 0h3M3 19h3m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="19" r="2.5"/></symbol>
+<symbol id="graph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 17Q17 16 20 4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M8 5h8c4 0 5 5 6 11 1 5-3 4-6-1H8c-3 5-7 6-6 1C3 10 4 5 8 5zM6 10h4m-2-2v4m8-1v.25M18 9v.25"/></symbol>
+</svg>
+<header><div class="frame bar">
+  <div class="brand"><svg viewBox="0 0 42 34" aria-hidden="true"><path d="M0 31 16 3h9L9 31zm13 0L29 3h10L23 31zm15 0 7-12 7 12z"/></svg>Aimshift</div>
+  <span class="game">Apex Legends</span>
+  <button class="plain" id="explain"><svg class="icon"><use href="#help"/></svg>How it works</button>
+</div></header>
+<main class="frame">
+  <div class="heading">
+    <h1>ALC Calculator</h1>
+    <div class="actions">
+    <button class="plain" id="restore" aria-label="Reset changes"><svg class="icon"><use href="#reset"/></svg>Reset<span class="wide"> changes</span></button>
+    <button class="primary" id="clipboard"><svg class="icon"><use href="#copy"/></svg>Copy settings</button></div>
+  </div>
+  <div class="workspace">
+    <section class="panel ref">
+      <div class="line"><h2><svg class="icon"><use href="#cross"/></svg>Reference preset</h2>
+      <button class="small" id="load">Load preset</button></div>
+      <div class="fields">
+        <label>Hipfire<select id="hip" aria-label="Reference hipfire"></select></label>
+        <label>ADS<select id="ads" aria-label="Reference ADS"></select></label>
+        <label>Response curve<select id="curve"><option value="10">Classic</option><option value="0">Linear</option><option value="20">Steady</option></select></label>
+        <label>Deadzone<select id="dead"><option value="15">Small</option><option value="0">None</option><option value="30">Large</option></select></label>
+      </div>
+    </section>
+    <section class="panel match">
+      <svg class="waves" id="waves" viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="line"><h2>Equivalent sensitivity</h2><button class="info" id="matchInfo" aria-label="How sensitivity is matched"><svg class="icon"><use href="#help"/></svg></button></div>
+      <div class="readout" id="numbers"></div>
+      <div id="status" aria-live="polite"></div>
+    </section>
+    <section class="panel editor">
+      <div class="line"><h2><svg class="icon"><use href="#tune"/></svg>ALC settings</h2>
+      <span id="count"></span></div>
+      <div id="global" class="group"></div>
+      <div class="modes" aria-label="Edit sensitivity" role="group"><button data-mode="hip">Hipfire</button><button data-mode="ads">ADS</button></div>
+      <div id="specific" class="group"></div>
+      <div class="footnote"><i></i> Reference value <span>Click a changed value’s difference to reset it.</span></div>
+    </section>
+    <aside class="analysis">
+      <section class="panel chart">
+        <div class="line"><h2><svg class="icon"><use href="#graph"/></svg>Response curve</h2><div class="modes mini"><button data-axis="0">Yaw</button><button data-axis="1">Pitch</button></div></div>
+        <div class="key"><span><i></i>Custom</span><span><i></i>Reference</span><span id="viewmode"></span></div>
+        <div id="plot" tabindex="0" role="slider" aria-label="Inspect curve" aria-valuemin="0" aria-valuemax="100"><svg id="canvas" aria-hidden="true"></svg><div id="hint" hidden></div></div>
+        <div class="axis"><span id="xlabel">Stick input (%)</span></div>
+        <div class="views"><button data-view="stick">Stick input</button><button data-view="time">Full-stick ramp</button></div>
+      </section>
+      <section class="panel diff">
+        <div class="line"><h2><svg class="icon"><use href="#pad"/></svg>Preset comparison</h2></div>
+        <div id="compare"></div>
+      </section>
+    </aside>
+  </div>
+  <footer>Independent community estimates for Apex Legends. <button class="plain" id="method">Method &amp; sources</button></footer>
+</main>
+<dialog id="guide"><div class="line"><h2>How it works</h2><button class="plain dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div>
+<h3>Start with your standard sensitivity</h3>
+<p>Pick a hipfire speed, ADS speed, response curve and deadzone. Changing a menu updates the reference only. Use <b>Load preset</b> to copy it into all sliders. Reset changes does the same. Either action can be undone.</p>
+<h3>Try 4–3.1</h3>
+<p>Start from 4–3 and tap the ADS plus once. Each step blends 10% of the gap between adjacent presets, including extra speed. Timing stays fixed when only one preset has a boost. Stepping replaces the six speed and ramp settings for that mode. The three shared sliders stay put.</p>
+<h3>What the numbers mean</h3>
+<p>The large values estimate base sensitivity. For hipfire and ADS separately, we find the closest point between adjacent yaw and pitch pairs, minimizing the sum of squared differences divided by each custom speed squared (minimum divisor 1). A custom pair can have no exact match. The estimate is bounded by the preset range. Presets 7 and 8 have the same listed speeds, so they share a result.</p>
+<p>Curve, deadzone, extra speed and ramp edits affect the graph and differences, independently of the base match. Differences on percent sliders use percentage points (pp). The comparison table shows changes relative to the reference. When a reference is zero we show the absolute change.</p>
+<h3>Graph model</h3>
+<p>Stick input shows estimated base turn speed in ALC units. We rescale the usable travel between the deadzone and outer threshold to 0–1. Curve values 0, 10, 20 and 30 use x, x², x³ and x⁴, blending adjacent outputs between those values. The full-stick graph adds extra speed after the delay, using a 0–100% time scale of 0–1 second and ramp points (0,0), (0.3,0.15), (0.6,0.4), (1,1).</p>
+<h3>Accuracy &amp; sources</h3>
+<p>These are estimates from <a href="https://www.reddit.com/r/CompetitiveApex/comments/wvr1w8/values_for_standard_sensitivities_from_vpk_files/" target="_blank" rel="noopener">community game-file tables</a>, a <a href="https://github.com/240hz/ApexConfigs/blob/master/profile.cfg" target="_blank" rel="noopener">sample PC profile</a> and <a href="https://note.com/legit_raven3477/n/n0ca81affc718" target="_blank" rel="noopener">curve analysis</a>. Deadzones of 0%, 15% and 30% and a 2% outer threshold are working assumptions. Steady is modeled as cubic. Fine Aim and High Velocity use special curves without a simple slider equivalent.</p>
+<p>Decimals are calculator targets. Apex may require rounding. We don’t simulate aim assist, optics, FOV, diagonal motion or hardware. Equal slider values do not guarantee identical gameplay.</p>
+</dialog>
+<dialog id="fallback"><div class="line"><h2>Your ALC settings</h2><button class="plain dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div><p>Select and copy these values for manual entry.</p><textarea readonly aria-label="Settings text"></textarea></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<script src="model.js"></script><script src="app.js"></script>
+</body></html>
